@@ -1,0 +1,17 @@
+import { Navigate, Outlet } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export default function ProtectedRoute({ roles }) {
+  const { isAuthenticated, user } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (roles?.length && !roles.includes(user?.role)) {
+    const fallback = user?.role === 'EMPLOYER' ? '/employer' : user?.role === 'ADMIN' ? '/admin' : '/student';
+    return <Navigate to={fallback} replace />;
+  }
+
+  return <Outlet />;
+}
